@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jogo: Startups Sustentáveis</title>
+    <style>
+      /* ---------- ESTILO GERAL ---------- */
+      body {
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #76c893, #1b4332);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+
+      h1 {
+        margin-top: 40px;
+        font-size: 2em;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      /* ---------- CONTAINER DO QUIZ ---------- */
+      #quiz-container {
+        background-color: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 16px;
+        max-width: 600px;
+        width: 100%;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+      }
+
+      .question {
+        font-size: 1.2em;
+        margin: 20px 0;
+        line-height: 1.4;
+      }
+
+      /* ---------- BOTÕES DE OPÇÃO ---------- */
+      .option {
+        background: #fff;
+        color: #1b4332;
+        border: none;
+        border-radius: 10px;
+        padding: 14px 20px;
+        margin: 10px 5px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1em;
+        width: 90%;
+        max-width: 400px;
+        transition: background 0.3s, transform 0.2s;
+      }
+
+      .option:hover,
+      .option:active {
+        background: #95d5b2;
+        transform: scale(1.03);
+      }
+
+      /* ---------- RESULTADO ---------- */
+      #result {
+        font-size: 1.2em;
+        margin-top: 25px;
+      }
+
+      /* ---------- BOTÃO DE REINÍCIO ---------- */
+      #restart {
+        background: #52b788;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 24px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 25px;
+        display: none;
+        transition: background 0.3s, transform 0.2s;
+      }
+
+      #restart:hover,
+      #restart:active {
+        background: #40916c;
+        transform: scale(1.05);
+      }
+
+      /* ---------- RESPONSIVIDADE ---------- */
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 1.8em;
+          margin-top: 20px;
+        }
+
+        .question {
+          font-size: 1.1em;
+        }
+
+        .option {
+          font-size: 0.95em;
+          padding: 12px 18px;
+        }
+
+        #quiz-container {
+          padding: 15px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 10px;
+        }
+
+        h1 {
+          font-size: 1.6em;
+        }
+
+        .question {
+          font-size: 1em;
+        }
+
+        .option {
+          width: 100%;
+          font-size: 0.9em;
+          padding: 12px;
+        }
+
+        #restart {
+          width: 100%;
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🌍 Jogo: Startups Sustentáveis</h1>
+
+    <div id="quiz-container">
+      <div id="question-container">
+        <p class="question" id="question"></p>
+        <div id="options"></div>
+      </div>
+      <p id="result"></p>
+      <button id="restart" onclick="restartGame()">Jogar novamente 🔁</button>
+    </div>
+
+    <script>
+      const perguntas = [
+        {
+          pergunta: "O que uma startup sustentável busca alcançar?",
+          opcoes: [
+            "Lucro rápido a qualquer custo",
+            "Crescimento equilibrado entre lucro e impacto ambiental",
+            "Apenas inovação tecnológica",
+          ],
+          correta: 1,
+        },
+        {
+          pergunta: "Qual dessas startups é exemplo de sustentabilidade?",
+          opcoes: [
+            "Tesla (carros elétricos e energia limpa)",
+            "Uber (transporte urbano)",
+            "Meta (redes sociais)",
+          ],
+          correta: 0,
+        },
+        {
+          pergunta: "O que significa ESG em startups?",
+          opcoes: [
+            "Energia, Sociedade e Governança",
+            "Environmental, Social and Governance (Ambiental, Social e Governança)",
+            "Economia Sustentável Global",
+          ],
+          correta: 1,
+        },
+        {
+          pergunta: "Qual prática ajuda startups a serem mais sustentáveis?",
+          opcoes: [
+            "Descarte irregular de lixo eletrônico",
+            "Uso de energia renovável e reciclagem",
+            "Produção em excesso para gerar lucro",
+          ],
+          correta: 1,
+        },
+        {
+          pergunta: "O que diferencia uma green tech?",
+          opcoes: [
+            "Foco em games",
+            "Uso de tecnologia para reduzir impacto ambiental",
+            "Negócios de moda",
+          ],
+          correta: 1,
+        },
+        {
+          pergunta: "Qual dessas ações representa economia circular?",
+          opcoes: [
+            "Produzir, usar e descartar produtos",
+            "Reutilizar materiais e reduzir desperdícios",
+            "Aumentar o consumo para gerar lucro",
+          ],
+          correta: 1,
+        },
+      ];
+
+      let indice = 0;
+      let pontuacao = 0;
+
+      function mostrarPergunta() {
+        const q = perguntas[indice];
+        document.getElementById("question").textContent = q.pergunta;
+        const opcoesContainer = document.getElementById("options");
+        opcoesContainer.innerHTML = "";
+
+        q.opcoes.forEach((opcao, i) => {
+          const botao = document.createElement("button");
+          botao.classList.add("option");
+          botao.textContent = opcao;
+          botao.onclick = () => verificarResposta(i);
+          opcoesContainer.appendChild(botao);
+        });
+      }
+
+      function verificarResposta(indiceEscolhido) {
+        const correta = perguntas[indice].correta;
+        if (indiceEscolhido === correta) pontuacao++;
+        indice++;
+
+        if (indice < perguntas.length) {
+          mostrarPergunta();
+        } else {
+          mostrarResultado();
+        }
+      }
+
+      function mostrarResultado() {
+        document.getElementById("question-container").style.display = "none";
+        const result = document.getElementById("result");
+        const restart = document.getElementById("restart");
+
+        result.innerHTML = `✨ Você acertou <strong>${pontuacao}</strong> de <strong>${perguntas.length}</strong> perguntas!`;
+
+        if (pontuacao === perguntas.length) {
+          result.innerHTML +=
+            "<br>🌿 Parabéns! Você é um verdadeiro inovador sustentável!";
+        } else if (pontuacao >= 3) {
+          result.innerHTML +=
+            "<br>💡 Bom trabalho! Você entende bem o papel das startups verdes.";
+        } else {
+          result.innerHTML +=
+            "<br>🌱 Continue aprendendo sobre inovação sustentável!";
+        }
+
+        restart.style.display = "block";
+      }
+
+      function restartGame() {
+        indice = 0;
+        pontuacao = 0;
+        document.getElementById("question-container").style.display = "block";
+        document.getElementById("result").textContent = "";
+        document.getElementById("restart").style.display = "none";
+        mostrarPergunta();
+      }
+
+      // Inicializa o jogo
+      mostrarPergunta();
+    </script>
+  </body>
+</html>
